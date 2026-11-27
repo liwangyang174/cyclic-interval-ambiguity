@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>环形记录漏记的定位歧义</title>
+<style>
+:root{color-scheme:light;--ink:#182536;--quiet:#46566a;--blue:#184f65;--rule:#d3dce1;--paper:#fffefa}*{box-sizing:border-box}body{background:var(--paper);color:var(--ink);margin:0;font:17px/1.83 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+main{max-width:855px;margin:auto;padding:60px 35px 80px}h1,h2,h3{line-height:1.4;letter-spacing:.015em}h1{font-size:clamp(29px,5vw,43px);margin:.2em 0 .45em}h2{margin:2.1em 0 .6em;font-size:25px;border-top:1px solid var(--rule);padding-top:1.0em}h3{font-size:19px;margin:1.55em 0 .4em}p{margin:.7em 0}a{color:#125970;text-underline-offset:.17em}header small,.quiet{color:var(--quiet)}header{border-bottom:3px solid var(--blue);padding-bottom:1em}header small{font-size:.86em}.lead{font-size:1.15em}.eq{font:1.13em/1.7 Cambria,"STIX Two Text","Times New Roman","Microsoft YaHei",serif;background:#edf4f4;border-left:3px solid #469298;padding:8px 15px;overflow:auto;overflow-wrap:anywhere;margin:12px 0}table{width:100%;border-collapse:collapse;margin:1em 0;font-size:.96em}th,td{text-align:left;padding:.52em .64em;border-bottom:1px solid var(--rule);vertical-align:top}th{background:#eef3f3;color:var(--blue)}sub,sup{line-height:0}code,pre,.digits{font-family:Consolas,"Courier New",monospace}code{font-size:.92em}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f4f4;padding:13px 15px;font-size:14px;line-height:1.55}.digits{white-space:nowrap;font-size:.94em}.box{background:#f5f0e6;padding:.7em 1.05em;margin:1em 0}.refs li{margin:.65em 0}.file{display:inline-block;background:var(--blue);color:white;border-radius:5px;padding:.42em 1em;text-decoration:none}details{margin:.7em 0}summary{cursor:pointer}.sources{font-size:.91em}.foot{margin-top:2em;font-size:.84em;color:var(--quiet)}@media(max-width:600px){main{padding:27px 17px}body{font-size:15.5px}td,th{padding:.45em .32em}}@media print{body{font-size:10.8pt}main{max-width:none;padding:0}details,.file,.screen{display:none}h2,h3{break-after:avoid}tr,.eq{break-inside:avoid}a{color:inherit}}
+</style><main>
+<header><small>离散数学研究笔记　·　2026 年 11 月 28 日</small><h1>环形记录漏记的定位歧义</h1><p class="lead">连续几格各少记一次，什么时候能让两个不同位置产生完全相同的循环记录？</p></header>
+<p>设想一小节有六拍，每拍记录一个整数。你知道原谱，也知道一段连续拍子里的计数都少了 1，但记录没有标明第一拍。即便原谱找不到任何旋转或镜面对称，有时仍会有两个位置与记录完全吻合。</p>
+<p><b>最小环长恰为 6。</b> 更一般地，下面给出所有环长与漏记宽度的分类，并证明同一张非周期原表上，各宽度的歧义共用一条轴。文末列出文献、反例、机器证书及验证范围。首创性尚未确认。</p>
+<p class="screen"><a href="#reproduce">跳至复现资料</a>　·　<a href="#prior">跳至文献对照</a></p>
+<h2>六格就会发生什么</h2>
+<p>从 0 编号。原表是 <b class="digits">(2, 1, 2, 2, 1, 1)</b>。从下表两行中任取一行，再把记录交给一个不知道起点的人。</p>
+<table><tr><th>少记的三格</th><th>得到的六个数</th></tr><tr><td>0、1、2</td><td class="digits">1, 0, 1, 2, 1, 1</td></tr><tr><td>2、3、4</td><td class="digits">2, 1, 1, 1, 0, 1</td></tr></table>
+<p>把第二行的后三个数移到最前，恰好得到第一行。在原表上，唯一相邻的一对 2 在第 2、3 格。若一面镜子交换它们，就会把第 0 格的 2 映到第 5 格的 1；若想逐个固定这两个相邻格，两格分别要求不同的镜轴。任何保留这对相邻格的纯旋转也只能是恒等。两起点在原表上确实不同。</p>
+<h2>问题和完整分类</h2>
+<p>取 <i>n</i> ≥ 2，位置按模 <i>n</i> 计算。原表 <i>a</i> 的值是整数。用 <i>I</i><sub>i,b</sub> 表示从 <i>i</i> 起连续 <i>b</i> 格的指示向量，其中 1 ≤ <i>b</i> &lt; <i>n</i>。一次漏记的输出为 <i>C</i><sub>i,b</sub> = <i>a</i> − <i>I</i><sub>i,b</sub>，长度始终为 <i>n</i>。所有计数都要非负时，可以同时给原表各格加同一个足够大的整数。下文构造的反例本身就允许合法减一。</p>
+<p>右移 <i>s</i> 格规定为 (<i>R</i><sub>s</sub><i>a</i>)<sub>k</sub> = <i>a</i><sub>k−s</sub>。镜轴编号 <i>h</i> 对应反射 (<i>F</i><sub>h</sub><i>a</i>)<sub>k</sub> = <i>a</i><sub>h−k</sub>。观察输出时只允许旋转。若不同起点 <i>i,j</i> 满足 <i>C</i><sub>i,b</sub> = <i>R</i><sub>s</sub><i>C</i><sub>j,b</sub>，称为一次碰撞，<i>s</i> 为见证这次碰撞的旋转量。宽度也可以从原表与输出的总和之差读出。</p>
+<p><b>分类定理。</b> 固定 <i>n,b</i>，要求存在一张原表，同时满足三个条件：没有非恒等旋转对称，没有任何反射对称，宽度 <i>b</i> 的漏记有碰撞。这样的原表存在的充要条件如下。</p>
+<table><tr><th>环长 <i>n</i></th><th>满足上述存在条件的宽度 <i>b</i></th></tr>
+<tr><td>素数，或 4</td><td>没有</td></tr>
+<tr><td>8</td><td>2、4、6</td></tr>
+<tr><td>2<i>p</i>，<i>p</i> 为奇素数</td><td>所有偶数宽度，以及 <i>b</i> = <i>p</i></td></tr>
+<tr><td>可写作 <i>n</i> = <i>d m</i>，<i>d,m</i> 均 ≥ 3</td><td>1 至 <i>n</i> − 1 的全部宽度</td></tr></table>
+<p>例如，10 格时允许 2、4、5、6、8；12 格时连 1 和 11 都允许。每个允许宽度都有例子，原表可以随宽度改变。</p>
+<h2>同一张原表上的共同镜轴</h2>
+<p><b>共同轴定理。</b> 若原表无非恒等旋转对称，且至少有一次碰撞，则存在唯一的 <i>h</i>，使所有碰撞（包括不同宽度各自的碰撞）均满足</p>
+<div class="eq">i + j + b − 1 ≡ h　(mod n).</div>
+<p>反射 <i>k</i> ↦ <i>h−k</i> 恰好将一个候选区间映至另一个。于是给定宽度和一个起点，第二个起点最多只有一个候选。该候选实际能否产生同一记录，还要比较输出。若原表有非恒等旋转对称，每次碰撞都来自原表已有的旋转对称。</p>
+<h3>为何不同宽度会共享一条轴</h3>
+<p>把 <i>n</i> 个位置等距排在单位圆上。令 ζ = exp(2π<i>i</i>/<i>n</i>)，这里指数中的 <i>i</i> 是虚数单位。对任一实数表 <i>x</i>，取按格内数值加权得到的合向量 <i>M</i>(<i>x</i>) = ∑<sub>k=0</sub><sup>n−1</sup> <i>x</i><sub>k</sub> ζ<sup>k</sup>。把原表转动 <i>s</i> 格会把这根向量乘以 ζ<sup>s</sup>；反射会把它变成 ζ<sup>h</sup> 乘以它的复共轭。这两条都由求和换元得到。记 <i>A</i> = <i>M</i>(<i>a</i>)。</p>
+<p>固定宽度，起点 0 的区间对应 <i>W</i> = 1 + ζ + ⋯ + ζ<sup>b−1</sup>。由于 (1−ζ)<i>W</i> = 1−ζ<sup>b</sup> 且 0 &lt; <i>b</i> &lt; <i>n</i>，所以 <i>W</i> ≠ 0。将和式倒过来给出 <i>W</i> = ζ<sup>b−1</sup> <span style="text-decoration:overline">W</span>。起点 <i>i,j</i> 对应的两个向量是 <i>U</i> = ζ<sup>i</sup><i>W</i>、<i>V</i> = ζ<sup>j</sup><i>W</i>，模长相等，且起点不同时 <i>U</i> ≠ <i>V</i>。</p>
+<p>碰撞给出 <i>A−U</i> = ζ<sup>s</sup>(<i>A−V</i>)。若 <i>A</i> = 0，消去非零的 <i>W</i> 得 <i>i</i> ≡ <i>s+j</i>。两块减去的区间在该旋转下重合，代回原等式便有 <i>R</i><sub>s</sub><i>a</i> = <i>a</i>。而任何有非恒等周期的表都满足 <i>A</i> = 0，因为 <i>A</i> = ζ<sup>s</sup><i>A</i>。这就处理了周期情形，也说明非周期原表发生碰撞时 <i>A</i> 必非零。</p>
+<p>现在 |<i>A−U</i>| = |<i>A−V</i>|，故 <i>A</i> 和原点都在 <i>U,V</i> 的垂直平分线上。这条线就是穿过原点和 <i>A</i> 的唯一直线，与宽度无关。代数上，以横线表示共轭，记 <i>L</i> = |<i>W</i>|²，则两边平方并同乘 <i>UV</i> 后得到</p>
+<div class="eq">(U−V)(A L − <span style="text-decoration:overline">A</span> U V) = 0，　　 A / <span style="text-decoration:overline">A</span> = U V / L = ζ<sup>i+j+b−1</sup>.</div>
+<p>因为 ζ 是原始 <i>n</i> 次单位根，右侧唯一决定模 <i>n</i> 的指数。这证明公共轴公式。另外，若原表真的有一条反射轴 <i>g</i>，则 <i>A</i> = ζ<sup>g</sup><span style="text-decoration:overline">A</span>，所以 <i>g</i> 也只能等于 <i>h</i>。</p>
+<h3>原表的哪些部分仍受这条轴约束</h3>
+<p>对一次碰撞写 <i>I</i> = <i>I</i><sub>i,b</sub>，<i>J</i> = <i>I</i><sub>j,b</sub>，<i>R</i> = <i>R</i><sub>s</sub>，<i>F</i> = <i>F</i><sub>h</sub>。有 <i>FI</i> = <i>J</i>、<i>FJ</i> = <i>I</i> 及 <i>RFR</i> = <i>F</i>。对 <i>a−I</i> = <i>R</i>(<i>a−J</i>) 先反射再旋转，得到 <i>Fa−I</i> = <i>R</i>(<i>Fa−J</i>)。两式相减即得</p>
+<div class="eq">R<sub>s</sub> D = D，　　 D = a − F<sub>h</sub> a.</div>
+<p>因此 <i>D</i> 在旋转 <i>s</i> 的每一条轨道上取常值，这些轨道是模 <i>d</i> = gcd(<i>n,s</i>) 的剩余类。若同时考虑多个见证旋转，<i>D</i> 具有周期 gcd(<i>n,s</i><sub>1</sub>,<i>s</i><sub>2</sub>,…)。若此数为 1，则 <i>D</i> 是常向量；由于各项之和为 0，它只能是零向量。特别地，素数环长下，任意非周期原表只要有碰撞，就真的有这条镜面对称。还可以逐格取 <i>c</i> = min(<i>a,F</i><sub>h</sub><i>a</i>)，得到一个对称整数表；余项 <i>a−c</i> = max(<i>D</i>,0) 保留上述周期。</p>
+<h2>分类证明</h2>
+<h3>必要条件：沿旋转轨道求和</h3>
+<p>设确有一张无旋转和反射对称的原表。选取一次碰撞，见证量 <i>s</i> ≠ 0。记 <i>d</i> = gcd(<i>n,s</i>)，<i>m</i> = <i>n/d</i>。由上一节可知 <i>d</i> ≥ 2，又有 <i>m</i> ≥ 2。原等式可写成</p>
+<div class="eq">(1−R<sub>s</sub>)a = I<sub>i,b</sub> − R<sub>s</sub>I<sub>j,b</sub>.</div>
+<p>左边在每个模 <i>d</i> 的剩余类上求和都是 0。一个宽度 <i>b</i> 的区间在每类上都有 ⌊<i>b/d</i>⌋ 个点，另有 <i>r</i> = <i>b</i> mod <i>d</i> 个连续的类各多一个点。因此当 <i>r</i> ≠ 0 时，多出的那段具有唯一开始处，必须有 <i>i</i> ≡ <i>j</i> (mod <i>d</i>)。理由是长度介于 1 与 <i>d</i>−1 的连续段恰有一个从段外走入段内的边界。</p>
+<p>若 <i>m</i> = 2，则 <i>n</i> = 2<i>d</i> 且 <i>s</i> = <i>d</i>。如果 <i>d</i> 不整除 <i>b</i>，两起点在同一类且不同，只能相差 <i>d</i>。这样 <i>R</i><sub>s</sub><i>I</i><sub>j,b</sub> = <i>I</i><sub>i,b</sub>，将迫使 <i>a</i> 有周期。故必须 <i>d</i> 整除 <i>b</i>，即 <i>b</i> = <i>d</i>。</p>
+<p>若 <i>d</i> = 2 且 <i>b</i> 为奇数，两起点同奇偶，故 <i>h</i> = <i>i+j+b−1</i> 为偶数。反射 <i>F</i><sub>h</sub> 保持每个奇偶类。<i>D</i> 在类上为常数，而 <i>F</i><sub>h</sub><i>D</i> = −<i>D</i>，故 <i>D</i> = 0，与原表没有反射对称矛盾。于是 <i>d</i> = 2 时只允许偶宽。</p>
+<p>尚有 <i>n</i> = 4 的交叠情形。上述限制只留下 <i>s</i> = <i>b</i> = 2。同奇偶的两个不同起点相差 2，原表必有周期。异奇偶时 <i>h</i> = <i>i+j+1</i> 为偶数，仍有 <i>D</i> = 0。这就排除 4。对于 <i>n</i> = 2<i>p</i>（<i>p</i> 为奇素数）或 8，每个非平凡分解都有 <i>d</i> = 2 或 <i>m</i> = 2，故只可能有偶宽或半环宽。其余合数要么是 4，要么能写成两个至少为 3 的因子：奇合数直接取因子即可；偶数写成 2<i>u</i>，若 <i>u</i> 是合数且 <i>u</i> ≠ 4，可把其中一个 ≥ 3 的因子与其余部分拆成所需的两组。</p>
+<h3>充分条件：逐类造出能骗过定位的原表</h3>
+<p><b>构造一。</b> 取 <i>n</i> = <i>dm</i>，<i>m</i> ≥ 3。定义周期背景 <i>B</i><sub>k</sub> = 4(<i>k</i> mod <i>d</i>)+1，并令 <i>a</i> = <i>B</i> + <i>I</i><sub>0,b</sub> + <i>I</i><sub>d,b</sub>。两个候选起点为 0 和 <i>d</i>；漏记后分别剩下 <i>B</i> 加上另一块，彼此相差一次 <i>d</i> 格的旋转。<i>M</i>(<i>B</i>) = 0，而 <i>M</i>(<i>a</i>) = (1+ζ<sup>d</sup>)<i>W</i> ≠ 0，因为 ζ<sup>d</sup> 的阶为 <i>m</i> ≥ 3。于是 <i>a</i> 无非恒等旋转对称。</p>
+<p>每个模 <i>d</i> 剩余类使用彼此分离的数值范围，因此原表的任何对称都必须逐个保持这些类。若 <i>d</i> ≥ 3，一面镜子要同时保持第 0 类与第 1 类，就要 <i>h</i> ≡ 0 ≡ 2 (mod <i>d</i>)，不可能。这给出第四行的全部宽度。若 <i>d</i> = 2 且 <i>b</i> 为偶数，按共同轴定理，唯一可能的轴 <i>h</i> = <i>d+b−1</i> 为奇数，会交换两类，也不可能。这给出所有 <i>n</i> ≥ 6 的偶环所需的偶宽反例。</p>
+<p><b>构造二。</b> 取 <i>n</i> = <i>dq</i>，其中 <i>d</i> ≥ 3，<i>q</i> ≥ 2，宽度 <i>b</i> = <i>d</i>。背景 <i>B</i> 在位置 0 模 <i>d</i> 取 2，其余取 1。只将位置 <i>d</i>−1 的 1 提为 2 得到 <i>a</i>。从 0 漏记后得到 <i>B</i> 减去区间 [0,<i>d</i>−2] 的指示向量；从 <i>d</i>−1 漏记后得到 <i>B</i> 减去 [<i>d</i>,2<i>d</i>−2] 的指示向量。这两项相差 <i>d</i> 格旋转。</p>
+<p>高值 2 的数量按模 <i>d</i> 分组，0 类有 <i>q</i> 个，<i>d</i>−1 类恰一个，其他类均无。任何对称都必须分别保持这两个特殊类。旋转从而必须固定后者中唯一的高值位置，只能是恒等。反射则要 <i>h</i> ≡ 0 和 <i>h</i> ≡ −2 (mod <i>d</i>) 同时成立，亦不可能。令 <i>d</i> = <i>n</i>/2 就给出所需的半环宽。至此表中每一项都已证明。进一步，任意合数 <i>n</i> ≥ 6 都有适当的真因子 <i>d</i> ≥ 3，所以至少一个宽度的反例总可以只用 1、2 两个数值。</p>
+<h2>另一个反例：轴上的候选仍可能失败</h2>
+<p>在 <i>n</i> = 8 的原表 <span class="digits">(0,1,1,2,1,2,1,2)</span> 上，宽度 2 的起点 2、6 有碰撞；宽度 4 的起点 2、4 也有碰撞。第一组给 <i>h</i> ≡ 2+6+1 ≡ 1，第二组给 <i>h</i> ≡ 2+4+3 ≡ 1。在这张表上，两种真正不同的宽度给出了同一条轴。</p>
+<p>反过来检验宽度 1 的起点 2、7，也有 2+7 ≡ 1，但两个输出的字典序最小旋转依次为 <code>01021212</code> 和 <code>01121211</code>。它们不同。因而“凡是关于轴成对的位置都能混淆”这个更强猜想是假的。共同轴能将固定宽度的潜在起点配成对，再由实际输出逐一确认。</p>
+<h2 id="prior">文献和原创性</h2>
+<p>检索截至 2026 年 11 月 28 日。先用 <i>binary necklace flip multiplicity</i>、<i>cyclic necklace edge poset</i> 找单点问题，再查 <i>dihedral common cover transitive</i>、<i>rotational Hamming distance two</i>、<i>cyclic interval decrement reflection</i>、<i>rectangular pulse cyclic shift ambiguity</i> 等写法，追查论文引文与作者长稿。检索涵盖公开网页、arXiv 摘要与可访问的全文，以及大学论文库。未做覆盖所有语种及付费数据库的穷尽核验，也没有外部同行评审。</p>
+<ol class="refs"><li>Hemminger、Landesman、Yao 的 <i>Peckness of Edge Posets</i> 是最接近的先例。长稿 §7.2（引理 7.9 及其在 7.10 中的解释）已给出布尔项链单点下调的两轨道上界。§7.3 的命题 1.6 与注 7.21 讨论二面体作用；注 7.21 更给出在环长可拆为两个 ≥3 的因子时，利用一条完整剩余类及另两个点形成的单点反例。本文不把这个特例或这种单点构造计作原创。作者的长稿与较短的发表版本编号不同。<a href="https://www-users.cse.umn.edu/~reiner/REU/HemmingerLandesmanYao2014.pdf">长稿</a> · <a href="https://doi.org/10.1007/s11083-016-9408-x">期刊版</a></li>
+<li>Gregor、Jäger、Mütze、Sawada、Wille，<i>Gray codes and symmetric chains</i>（2022），使用布尔立方体的项链商结构。Li、Zhang，<i>Sensitivity of Rotation Symmetric Boolean Functions via Binary Necklaces</i>（2026 预印本，v2），§§3–5 给出单比特翻转的重数公式并分析奇素数长度。本文中整数区间每格都减一，布尔单点翻转只覆盖某些允许取值和宽度。<a href="https://wrap.warwick.ac.uk/id/eprint/160536/">Gregor 等</a> · <a href="https://arxiv.org/html/2610.17006v2">Li 与 Zhang</a></li>
+<li>Daniel Gabric 的 <i>Words that almost commute</i>（2022）研究一个词与其循环移位恰差两处的情形；Mykola Makhynko 的 2026 年预印本分类并计数了二值项链的距离二旋转。它们与单点碰撞得到的差分方程紧密相关。<a href="https://doi.org/10.1016/j.disc.2022.112898">Gabric</a> · <a href="https://arxiv.org/abs/2606.08991">Makhynko</a></li>
+<li>Ohlsson、Eldar、Yang、Sastry，<i>Compressive Shift Retrieval</i>，已有利用单个傅里叶系数识别移位的结果。本文用到的移位公式、几何级数和垂直平分线均为标准工具。<a href="https://arxiv.org/abs/1303.4996">论文</a></li></ol>
+<p><b>可供进一步查新的精确对象</b>是任意整数值循环表上，全体区间宽度的共同轴公式，以及“无实际反射对称仍有定位歧义”关于 (<i>n,b</i>) 的充要分类。在上述文献中未检出这两个完整表述。现有单点理论覆盖其中若干情形，也可能存在以另一种语言表述的等价结论。本文只主张给出了推导和证明。</p>
+<h2 id="reproduce">机器验证与复现</h2>
+<p><b>最小长度的证明证书。</b> 对 <i>n</i> = 2、3、4、5，把每组宽度、两起点与旋转量的碰撞等式逐格展开为 <i>a</i><sub>v</sub> − <i>a</i><sub>u</sub> = <i>w</i>。一条路径给出若干等式相加的证明。292 组参数全部覆盖：73 组给出“绕一圈差值非零”的矛盾，65 组强制一个非恒等周期，其余 154 组强制一面镜子。独立的回放部分只对证书上列出的有向边作整数加法。它还直接核验六格反例的两份输出、所有旋转及所有镜轴。这项最小性证明对格内数值没有上界。</p>
+<p><b>任意长度的符号部分。</b> 验证包中的符号证书检查了几何级数的归纳恒等式、复数模平方的因式分解、零矩情形及不同宽度的相同轴参数。第二份等式证书逐坐标验证 <i>R</i>(<i>a−Fa</i>)−(<i>a−Fa</i>) = <i>P+RFP</i>，其中 <i>P</i> = <i>R</i>(<i>a−J</i>)−(<i>a−I</i>)。这些证书使用任意符号参数。有限和换元、原始单位根的忠实性、复共轭及无零因子等标准事实构成受信接口。<span id="mm-note">另附标准 Metamath 格式的等式推导，用随包的独立子集检查器回放了两个约化步骤和最终的跨宽度代数命题。该文件以整环运算、消去规则和两组模平方等式为起点。</span> 整个无限分类的轨道分解、充要条件和构造由上文的演绎证明承担，尚无从基础公理到分类定理的完整证明助理工程。</p>
+<table><tr><th>独立计算</th><th>实际覆盖范围</th></tr>
+<tr><td>直接生成输出，按旋转比较</td><td>二值原表，2 ≤ <i>n</i> ≤ 15，4,805 个旋转类、858,758 次区间操作；三值原表，2 ≤ <i>n</i> ≤ 10，9,500 个旋转类、757,320 次操作。两组样本有重叠，均无违反定理的记录。测试允许负输出，整体平移可转成非负计数。</td></tr>
+<tr><td>不限整数取值，按参数解循环差分方程</td><td>2 ≤ <i>n</i> ≤ 30 的全部 435 组 (<i>n,b</i>)，实际求解 67,941 个见证方程，逐组与分类核对，差异为 0。对允许宽度找到一个例子即可停止，对其余宽度穷尽所有旋转见证。</td></tr>
+<tr><td>两种正整数值的构造</td><td>6 至 100 的全部 73 个合数环长，各直接验证至少一份两值反例。</td></tr></table>
+<p>第二项计算能覆盖无界整数，是因为每条旋转轨道上的方程确定各项之间的差，唯一自由量是该轨道的整体加数。取相邻轨道的加数相差 4<i>n</i>+1，使其数值带互不相交。这样得到的代表若有对称，必逐个保持轨道且在轨道内保持相对数值；故该对称对这组方程的所有解都成立。若代表无对称，它本身就是存在证据。这项检查直接求解后才与预测表比较。</p>
+<p>本页与验证脚本位于同一个解压目录。<code>python run_checks.py</code> 可重新生成全部检查输出，逐项说明见 <code>README.txt</code>。</p>
+<p class="foot">本文定理讨论一个给定原表受到一次矩形区间漏记时的位置辨识。应用到其他错误形状、多个漏记区间或模运算计数，需要另立假设。</p></main></html>
